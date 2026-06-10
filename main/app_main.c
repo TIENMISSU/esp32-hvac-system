@@ -26,8 +26,8 @@
     // ==========================================
     // CẤU HÌNH WIFI & MQTT
     // ==========================================
-    #define WIFI_SSID      "realme Q5 Pro" // ĐỔI TÊN WIFI 2.4G CỦA BẠN
-    #define WIFI_PASS      "21062004"
+    #define WIFI_SSID      "Tien" // ĐỔI TÊN WIFI 2.4G CỦA BẠN
+    #define WIFI_PASS      "12345678"
     #define BROKER_URL     "mqtts://5b63d74006504b07a1f25a84ac516ac6.s1.eu.hivemq.cloud:8883"
     #define MQTT_USER      "tien_slave"  
     #define MQTT_PASS      "Tienslave12345@" 
@@ -159,9 +159,14 @@
 
         // Khởi tạo Panel SSD1306
         esp_lcd_panel_handle_t panel_handle = NULL;
+        esp_lcd_panel_ssd1306_config_t ssd1306_config = {
+            .height = 64,
+        };
+
         esp_lcd_panel_dev_config_t panel_config = { 
             .bits_per_pixel = 1, 
-            .reset_gpio_num = -1 
+            .reset_gpio_num = -1,
+            .vendor_config = &ssd1306_config,
         };
         ESP_ERROR_CHECK(esp_lcd_new_panel_ssd1306(io_handle, &panel_config, &panel_handle));
         
@@ -174,8 +179,6 @@
         ESP_ERROR_CHECK(esp_lcd_panel_disp_on_off(panel_handle, true));
         vTaskDelay(pdMS_TO_TICKS(100));
 
-        oled_clear_raw(panel_handle);
-        vTaskDelay(pdMS_TO_TICKS(500));
         // Khởi tạo LVGL
         const lvgl_port_cfg_t lvgl_cfg = ESP_LVGL_PORT_INIT_CONFIG();
         ESP_ERROR_CHECK(lvgl_port_init(&lvgl_cfg));
@@ -231,7 +234,7 @@
         lv_obj_align(label_ac_mode, LV_ALIGN_TOP_LEFT, 5, 35);
 
         // Tạo vạch sóng quạt AC
-        create_3g_bars(scr, ac_fan_bars, 5, 50);
+        create_3g_bars(scr, ac_fan_bars, 5, 44);
 
         // --- Khu vực AP (Máy lọc khí) ---
         label_ap_title = lv_label_create(scr);
@@ -247,7 +250,7 @@
         lv_obj_align(label_ap_mode, LV_ALIGN_TOP_LEFT, 70, 35);
 
         // Tạo vạch sóng quạt AP
-        create_3g_bars(scr, ap_fan_bars, 70, 50);
+        create_3g_bars(scr, ap_fan_bars, 70, 44);
         
         lvgl_port_unlock();
     } else {
@@ -295,8 +298,8 @@
                     if (ac && ap) {
                     if (lvgl_port_lock(1000)) {
                         // --- CẬP NHẬT AC ---
-                        lv_label_set_text_fmt(label_ac_title, "[AC] %s", ac->valueint ? "ON " : "OFF");
-                        if (ac_t) lv_label_set_text_fmt(label_ac_data, "Set: %d C", ac_t->valueint);
+                        lv_label_set_text_fmt(label_ac_title, "AC %s", ac->valueint ? "ON" : "OFF");
+                        if (ac_t) lv_label_set_text_fmt(label_ac_data, "T:%dC", ac_t->valueint);
                         if (ac_f) update_fan_bars(ac_fan_bars, ac_f->valueint); 
                         
                         // Đổi Symbol động cho AC
@@ -310,7 +313,7 @@
                         }
 
                         // --- CẬP NHẬT AP ---
-                        lv_label_set_text_fmt(label_ap_title, "[AP] %s", ap->valueint ? "ON " : "OFF");
+                        lv_label_set_text_fmt(label_ap_title, "AP %s", ap->valueint ? "ON" : "OFF");
                         if (ap_pm) lv_label_set_text_fmt(label_ap_data, "PM: %d", ap_pm->valueint);
                         if (ap_f) update_fan_bars(ap_fan_bars, ap_f->valueint); 
                         
@@ -439,3 +442,6 @@
         esp_mqtt_client_register_event(client, ESP_EVENT_ANY_ID, mqtt_event_handler, NULL);
         esp_mqtt_client_start(client);
     }
+
+
+    
