@@ -57,7 +57,7 @@
             lv_obj_align(
                 bars_array[i],
                 LV_ALIGN_TOP_LEFT,
-                start_x + (i * 6),
+                start_x + (i * 6), 
                 start_y + (16 - height)
             );
 
